@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <title>TODO</title>
+    <meta charset="utf-8" />
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+    <style>
+      body {
+        font-size: larger;
+      }
+
+      .done {
+        text-decoration: line-through;
+      }
+    </style>
+  </head>
+  <body hx-headers='js:{"X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]").value}'>
+    <h1>TODO</h1>
+    <ul>
+      {% for item in object_list %}
+      {% partialdef item inline %}
+      <li {% if item.done %}class="done"{% endif %}>
+        <input type="checkbox"
+               hx-post="{% url 'todo_toggle' pk=item.pk %}"
+               hx-swap="outerHTML"
+               hx-target="closest li"
+               {% if item.done %}checked{% endif %}
+        >
+        {{ item.description }}
+      </li>
+      {% endpartialdef %}
+      {% endfor %}
+    </ul>
+    {% csrf_token %}
+  </body>
+</html>
